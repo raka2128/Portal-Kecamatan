@@ -1,0 +1,6 @@
+{
+  "name": "Portal Pemerintahan Kecamatan Sumedang Utara",
+  "description": "Portal Utama Pemerintahan Kecamatan & Pusat Integrasi Data Desa dengan WebGIS, verifikasi berjenjang, rekapitulasi real-time, laporan A4/F4 ber-QR TTE, dan manajemen profil kecamatan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
