@@ -1,3 +1,5 @@
+import { API_BASE_URL, APP_BASE_PATH } from '../lib/runtimeEnv.ts';
+
 export function formatNumber(value: number | string | null | undefined): string {
   const num = Number(value ?? 0);
   if (Number.isNaN(num)) return '0';
@@ -226,9 +228,13 @@ export function slugifyText(text: string): string {
 export function safeImageUrl(url: string | null | undefined): string {
   if (!url) return '';
   const trimmed = url.trim();
+  if (trimmed.startsWith('/uploads/')) {
+    return API_BASE_URL ? `${API_BASE_URL}${trimmed}` : trimmed;
+  }
+  if (trimmed.startsWith('/src/assets/')) {
+    return APP_BASE_PATH ? `${APP_BASE_PATH}${trimmed}` : trimmed;
+  }
   if (
-    trimmed.startsWith('/uploads/') ||
-    trimmed.startsWith('/src/assets/') ||
     trimmed.startsWith('https://') ||
     trimmed.startsWith('http://') ||
     trimmed.startsWith('data:image/')

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { authFetch, getAdminSessionToken, setAdminSessionToken } from './lib/api.ts';
+import { stripBasePath, withBasePath } from './lib/runtimeEnv.ts';
 import type { AdminDashboardData, PublicPortalData } from './shared/types.ts';
 import { PublicPortal } from './components/PublicPortal.tsx';
 import { DistrictEmblem } from './components/DistrictEmblem.tsx';
@@ -60,20 +61,22 @@ function RouteLoader({ label = 'Memuat halaman...' }: { label?: string }) {
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState(() =>
-    typeof window !== 'undefined' ? window.location.pathname : '/',
+    typeof window !== 'undefined' ? stripBasePath(window.location.pathname) : '/',
   );
 
   useEffect(() => {
-    const onPopState = () => setCurrentPath(window.location.pathname);
+    const onPopState = () => setCurrentPath(stripBasePath(window.location.pathname));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigateTo = useCallback((path: string) => {
-    if (typeof window !== 'undefined' && window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    const normalized = stripBasePath(path);
+    const fullUrl = withBasePath(normalized);
+    if (typeof window !== 'undefined' && window.location.pathname !== fullUrl) {
+      window.history.pushState({}, '', fullUrl);
     }
-    setCurrentPath(path);
+    setCurrentPath(normalized);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

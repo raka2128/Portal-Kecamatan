@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Runtime uploaded files (seeded sample PDFs are regenerated automatically on server boot)
+uploads/images/*
+uploads/docs/*
+!uploads/images/.gitkeep
+!uploads/docs/.gitkeep

@@ -88,6 +88,35 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.use(express.json({ limit: '12mb' }));
 
+// Optional allowlisted CORS for split hosting (e.g., GitHub Pages frontend + Render/Railway API)
+const ALLOWED_ORIGINS = new Set(
+  (process.env['ALLOWED_ORIGINS'] ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+);
+if (ALLOWED_ORIGINS.size > 0) {
+  app.use((req, res, next) => {
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin.replace(/\/+$/, '') : '';
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+}
+
+// Health check endpoint for cloud hosts (Render, Railway, Fly.io, Cloud Run)
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, timestamp: new Date().toISOString() });
+});
+
 // ---------- SAFE FILE UPLOAD STORAGE ----------
 const UPLOADS_ROOT = path.resolve(__dirname, 'uploads');
 const UPLOADS_IMAGES = path.join(UPLOADS_ROOT, 'images');
